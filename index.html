@@ -1,0 +1,2456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Student Grade Report — simple report cards for Ghanaian schools.">
+  <meta name="theme-color" content="#2B6CB0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Student Grade Report</title>
+  <link rel="icon" type="image/png" href="davinci_a_logo_for_a_website_named_student_grade_report.png">
+  <link rel="apple-touch-icon" href="davinci_a_logo_for_a_website_named_student_grade_report.png">
+  <style>
+    :root {
+      --white: #ffffff;
+      --blue: #2B6CB0;
+      --blue-light: #E8F2FB;
+      --blue-dark: #1E5099;
+      --green: #34A853;
+      --green-light: #EAF7EE;
+      --green-dark: #1E7E34;
+      --text: #2C3E50;
+      --text-muted: #5A6C7D;
+      --border: #C5D9EB;
+      --shadow: rgba(43, 108, 176, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--blue-light);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--white);
+      border-radius: 8px;
+      box-shadow: 0 2px 16px var(--shadow);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    header {
+      background: var(--white);
+      border-bottom: 2px solid var(--blue);
+      padding: 1.5rem 2rem;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .user-bar {
+      text-align: right;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .user-bar p {
+      margin-bottom: 0.5rem;
+    }
+
+    .sign-out-btn {
+      width: auto;
+      padding: 0.4rem 0.85rem;
+      font-size: 0.85rem;
+      border-color: var(--border);
+      color: var(--blue);
+    }
+
+    .sign-out-btn:hover {
+      background: var(--blue-light);
+      border-color: var(--blue);
+    }
+
+    .auth-screen {
+      padding: 2rem;
+      background: var(--white);
+    }
+
+    .auth-screen h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--blue);
+      margin-bottom: 1.25rem;
+    }
+
+    .auth-form {
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    .auth-form input {
+      margin-bottom: 1rem;
+    }
+
+    .auth-toggle {
+      margin-top: 1rem;
+      background: none;
+      border: none;
+      color: var(--blue);
+      font-size: 0.9rem;
+      text-decoration: underline;
+      cursor: pointer;
+      width: auto;
+      padding: 0;
+    }
+
+    .auth-toggle:hover {
+      background: none;
+      color: var(--blue-dark);
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 1.25rem 0;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .google-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      margin-bottom: 0.25rem;
+      border-color: var(--border);
+    }
+
+    .google-btn:hover {
+      background: var(--blue-light);
+      border-color: var(--blue);
+    }
+
+    .google-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .auth-loading {
+      padding: 3rem 2rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .auth-loading p {
+      margin-top: 0.75rem;
+    }
+
+    .auth-spinner {
+      width: 32px;
+      height: 32px;
+      margin: 0 auto;
+      border: 3px solid var(--border);
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .history-section {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .history-section > p.history-hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: -0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .history-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .history-tab {
+      padding: 0.55rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--white);
+      color: var(--blue);
+      font-size: 0.9rem;
+      cursor: pointer;
+      width: auto;
+      box-shadow: 0 2px 6px var(--shadow);
+      transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .history-tab:hover {
+      background: var(--green-light);
+      border-color: var(--green);
+      color: var(--green-dark);
+      box-shadow: 0 3px 8px rgba(52, 168, 83, 0.15);
+    }
+
+    .history-tab.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: var(--white);
+    }
+
+    .history-empty {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .report-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .report-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(30, 80, 153, 0.35);
+    }
+
+    .report-modal-panel {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--white);
+      border-radius: 8px;
+      box-shadow: 0 12px 40px rgba(43, 108, 176, 0.25);
+      border: 2px solid var(--blue);
+      animation: modalIn 0.2s ease-out;
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      width: 2rem;
+      height: 2rem;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: var(--white);
+      color: var(--blue);
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      z-index: 1;
+    }
+
+    .modal-close:hover {
+      background: var(--blue-light);
+      border-color: var(--blue);
+      color: var(--blue-dark);
+    }
+
+    .report-modal .results {
+      display: block;
+      margin: 0;
+      border: none;
+      border-radius: 0;
+    }
+
+    .save-status {
+      display: none;
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--green-dark);
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .save-status.visible {
+      display: block;
+    }
+
+    .save-status.error {
+      color: #c33;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      cursor: pointer;
+    }
+
+    .header-brand:hover h1 {
+      opacity: 0.85;
+    }
+
+    .site-logo {
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .title-blue {
+      color: var(--blue);
+    }
+
+    .title-green {
+      color: var(--green);
+    }
+
+    header p {
+      margin-top: 0.25rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    main {
+      padding: 2rem;
+      background: var(--white);
+    }
+
+    section {
+      margin-bottom: 2rem;
+    }
+
+    section h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--blue);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--green);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--blue-dark);
+      margin-bottom: 0.35rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.95rem;
+      background: var(--white);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.15);
+    }
+
+    button {
+      width: 100%;
+      padding: 0.85rem;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--blue);
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    button:hover {
+      background: var(--blue-light);
+      border-color: var(--blue);
+    }
+
+    #authSubmitBtn,
+    #reportForm button[type="submit"] {
+      background: var(--green);
+      border-color: var(--green);
+      color: var(--white);
+    }
+
+    #authSubmitBtn:hover,
+    #reportForm button[type="submit"]:hover {
+      background: var(--green-dark);
+      border-color: var(--green-dark);
+    }
+
+    .results {
+      display: none;
+      background: var(--white);
+      border: none;
+      border-radius: 0;
+      padding: 2rem 1.75rem;
+      margin-top: 0;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .report-header {
+      text-align: center;
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 2px solid var(--blue);
+    }
+
+    .report-header h2 {
+      font-size: 1.35rem;
+      font-weight: normal;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 0.35rem;
+    }
+
+    .report-header .student-name {
+      font-size: 1.15rem;
+      color: var(--blue-dark);
+      margin-bottom: 0.2rem;
+    }
+
+    .report-header .student-class {
+      font-size: 0.95rem;
+      color: var(--green-dark);
+    }
+
+    .report-section-title {
+      font-size: 0.95rem;
+      font-weight: normal;
+      color: var(--green-dark);
+      margin: 1.25rem 0 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .results dl {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 0.4rem 1rem;
+      font-size: 0.95rem;
+    }
+
+    .results dt {
+      color: var(--blue);
+    }
+
+    .results dd {
+      font-weight: normal;
+      color: var(--text);
+    }
+
+    .grade {
+      font-size: 1.15rem;
+      font-weight: bold;
+      color: var(--green);
+    }
+
+    .grades-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.5rem 0 0;
+      font-size: 0.95rem;
+    }
+
+    .grades-table th,
+    .grades-table td {
+      padding: 0.55rem 0.5rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+
+    .grades-table th {
+      background: var(--blue-light);
+      color: var(--blue-dark);
+      font-weight: normal;
+      font-size: 0.9rem;
+    }
+
+    .summary-box {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .aggregate-note {
+      margin-top: 1rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-style: italic;
+      line-height: 1.6;
+    }
+
+    .report-date {
+      margin-top: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    .error {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      background: #fff5f5;
+      border: 1px solid #fcc;
+      border-radius: 4px;
+      color: #c33;
+      font-size: 0.9rem;
+    }
+
+    .error.visible {
+      display: block;
+    }
+
+    .results-actions {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .export-btn {
+      width: auto;
+      padding: 0.65rem 1.25rem;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--blue);
+      border-color: var(--blue);
+      color: var(--white);
+    }
+
+    .export-btn:hover {
+      background: var(--blue-dark);
+      border-color: var(--blue-dark);
+    }
+
+    .dashboard {
+      display: flex;
+      min-height: 520px;
+    }
+
+    .sidebar {
+      width: 200px;
+      flex-shrink: 0;
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      padding: 1.25rem 0;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      padding: 0 0.75rem;
+    }
+
+    .sidebar-link {
+      width: 100%;
+      text-align: left;
+      padding: 0.75rem 1rem;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .sidebar-link:hover {
+      background: var(--blue-light);
+      color: var(--blue);
+      border: none;
+    }
+
+    .sidebar-link.active {
+      background: var(--blue);
+      color: var(--white);
+    }
+
+    .sidebar-link.active:hover {
+      background: var(--blue-dark);
+      color: var(--white);
+    }
+
+    .dashboard-content {
+      flex: 1;
+      padding: 2rem;
+      background: var(--white);
+      min-width: 0;
+    }
+
+    .dashboard-view.hidden {
+      display: none;
+    }
+
+    .view-heading {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--blue);
+      margin-bottom: 0.35rem;
+    }
+
+    .view-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .profile-card {
+      max-width: 420px;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--blue-light);
+    }
+
+    .profile-card dl {
+      display: grid;
+      grid-template-columns: 100px 1fr;
+      gap: 0.75rem 1rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.95rem;
+    }
+
+    .profile-card dt {
+      color: var(--blue-dark);
+      font-weight: 500;
+    }
+
+    .profile-card dd {
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .profile-sign-out {
+      width: auto;
+      padding: 0.65rem 1.25rem;
+      background: var(--white);
+      border-color: var(--border);
+      color: var(--blue);
+    }
+
+    .profile-sign-out:hover {
+      background: var(--white);
+      border-color: var(--blue);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 1rem;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+
+    .data-table th {
+      background: var(--blue-light);
+      color: var(--blue-dark);
+      font-weight: 600;
+    }
+
+    .data-table tr:nth-child(even) {
+      background: #fafcff;
+    }
+
+    .btn-sm {
+      width: auto;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.8rem;
+      margin-right: 0.35rem;
+    }
+
+    .btn-green {
+      background: var(--green);
+      border-color: var(--green);
+      color: var(--white);
+    }
+
+    .btn-green:hover {
+      background: var(--green-dark);
+      border-color: var(--green-dark);
+    }
+
+    .inline-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 0.75rem;
+      align-items: end;
+      margin-bottom: 1rem;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--blue-light);
+    }
+
+    .inline-form button {
+      width: auto;
+    }
+
+    .scores-table-wrap {
+      overflow-x: auto;
+      margin: 1rem 0;
+    }
+
+    .scores-table input {
+      width: 80px;
+      padding: 0.45rem;
+      text-align: center;
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .form-actions button {
+      width: auto;
+    }
+
+    .offline-badge {
+      display: none;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.5rem;
+      background: #fff3cd;
+      color: #856404;
+      border-radius: 4px;
+      margin-left: 0.5rem;
+    }
+
+    .offline-badge.visible {
+      display: inline-block;
+    }
+
+    .school-report-header {
+      text-align: center;
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+      border-bottom: 2px solid var(--blue);
+    }
+
+    .school-report-header img {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      margin-bottom: 0.5rem;
+    }
+
+    .school-report-header h3 {
+      font-size: 1.2rem;
+      color: var(--blue-dark);
+      margin-bottom: 0.25rem;
+    }
+
+    .school-report-header .motto {
+      font-size: 0.85rem;
+      color: var(--green-dark);
+      font-style: italic;
+    }
+
+    .remarks-box {
+      margin-top: 1rem;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--green-light);
+    }
+
+    .remarks-box p {
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .signature-line {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      text-align: right;
+    }
+
+    .signature-line .line {
+      display: inline-block;
+      width: 200px;
+      border-bottom: 1px solid var(--text);
+      margin-bottom: 0.35rem;
+    }
+
+    .position-badge {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      background: var(--green);
+      color: var(--white);
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.15);
+    }
+
+    select {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.95rem;
+      background: var(--white);
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+
+    .settings-section {
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .settings-section h3 {
+      font-size: 1rem;
+      color: var(--blue);
+      margin-bottom: 1rem;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+
+      .container,
+      .report-modal-panel {
+        box-shadow: none;
+        border: none;
+        max-width: 100%;
+      }
+
+      header,
+      .sidebar,
+      .auth-screen,
+      .modal-close,
+      .results-actions,
+      .report-modal-backdrop {
+        display: none !important;
+      }
+
+      .report-modal {
+        position: static;
+        display: block !important;
+        padding: 0;
+      }
+
+      .report-modal-panel {
+        max-height: none;
+        overflow: visible;
+        border: none;
+      }
+
+      .dashboard,
+      #appScreen {
+        display: block !important;
+      }
+
+      #reportModal {
+        display: block !important;
+      }
+
+      #reportModal.hidden {
+        display: block !important;
+      }
+
+      .results {
+        display: block !important;
+        padding: 1rem;
+      }
+    }
+  </style>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-row">
+        <div class="header-brand" id="headerBrand" title="Go to Dashboard">
+          <img
+            src="davinci_a_logo_for_a_website_named_student_grade_report.png"
+            alt="Student Grade Report logo"
+            class="site-logo"
+          >
+          <div>
+            <h1><span class="title-blue">Student</span> <span class="title-green">Grade</span> Report</h1>
+            <p id="headerSubtitle">Sign in to create and view reports.</p>
+            <span class="offline-badge" id="offlineBadge">Offline mode</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="auth-loading" id="authLoading">
+      <div class="auth-spinner" aria-hidden="true"></div>
+      <p>Checking your session...</p>
+    </section>
+
+    <section class="auth-screen hidden" id="authScreen">
+      <div class="auth-form">
+        <h2 id="authTitle">Sign In</h2>
+
+        <button type="button" class="google-btn" id="googleSignInBtn">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          Continue with Google
+        </button>
+
+        <div class="auth-divider">or</div>
+
+        <form id="authForm">
+          <label for="authEmail">Email</label>
+          <input type="email" id="authEmail" required autocomplete="email">
+          <label for="authPassword">Password</label>
+          <input type="password" id="authPassword" required minlength="6" autocomplete="current-password">
+          <button type="submit" id="authSubmitBtn">Sign In</button>
+          <button type="button" class="auth-toggle" id="authToggleBtn">Need an account? Create one</button>
+          <p class="error" id="authError"></p>
+        </form>
+      </div>
+    </section>
+
+    <div class="dashboard hidden" id="appScreen">
+      <aside class="sidebar">
+        <nav class="sidebar-nav">
+          <button type="button" class="sidebar-link active" data-view="dashboard">Dashboard</button>
+          <button type="button" class="sidebar-link" data-view="students">Students</button>
+          <button type="button" class="sidebar-link" data-view="subjects">Subjects</button>
+          <button type="button" class="sidebar-link" data-view="history">History</button>
+          <button type="button" class="sidebar-link" data-view="profile">Profile</button>
+        </nav>
+      </aside>
+
+      <div class="dashboard-content">
+        <div class="dashboard-view" id="viewHome">
+          <p class="view-heading">Dashboard</p>
+          <p class="view-subtitle">Select student, enter scores, save results, and generate a report card.</p>
+
+          <form id="reportForm">
+            <section>
+              <h2>Term &amp; Student</h2>
+              <div class="grid">
+                <div>
+                  <label for="term">Term</label>
+                  <select id="term" required>
+                    <option value="Term 1">Term 1</option>
+                    <option value="Term 2">Term 2</option>
+                    <option value="Term 3">Term 3</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="academicYear">Academic Year</label>
+                  <input type="text" id="academicYear" required value="2026">
+                </div>
+                <div>
+                  <label for="studentSelect">Select Student</label>
+                  <select id="studentSelect" required>
+                    <option value="">— Choose student —</option>
+                  </select>
+                </div>
+              </div>
+              <dl style="margin-top:1rem;grid-template-columns:120px 1fr;" class="results dl-grid">
+                <dt>Student ID</dt><dd id="displayStudentId">—</dd>
+                <dt>Name</dt><dd id="displayName">—</dd>
+                <dt>Class</dt><dd id="displayClass">—</dd>
+                <dt>Gender</dt><dd id="displayGender">—</dd>
+              </dl>
+            </section>
+
+            <section>
+              <h2>Enter Scores</h2>
+              <div class="scores-table-wrap">
+                <table class="data-table scores-table">
+                  <thead>
+                    <tr>
+                      <th>Subject</th>
+                      <th>Score (0–100)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="scoresTableBody"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section>
+              <h2>Teacher's Remarks</h2>
+              <textarea id="remarks" placeholder="e.g. Excellent performance. Improve in Mathematics."></textarea>
+            </section>
+
+            <div class="form-actions">
+              <button type="button" class="btn-green" id="saveScoresBtn">Save Scores</button>
+              <button type="submit">Generate Report Card</button>
+              <button type="button" id="clearFormBtn">Clear</button>
+            </div>
+            <p class="error" id="errorMsg">Please select a student and enter valid scores.</p>
+            <p class="save-status" id="formSaveStatus"></p>
+          </form>
+        </div>
+
+        <div class="dashboard-view hidden" id="viewStudents">
+          <p class="view-heading">Students</p>
+          <p class="view-subtitle">Add and manage students. Move them between classes easily.</p>
+
+          <form class="inline-form" id="studentForm">
+            <div>
+              <label for="newStudentId">Student ID</label>
+              <input type="text" id="newStudentId" required placeholder="e.g. 001">
+            </div>
+            <div>
+              <label for="newStudentName">Name</label>
+              <input type="text" id="newStudentName" required>
+            </div>
+            <div>
+              <label for="newStudentClass">Class</label>
+              <select id="newStudentClass" required>
+                <option value="JHS 1">JHS 1</option>
+                <option value="JHS 2">JHS 2</option>
+                <option value="JHS 3">JHS 3</option>
+                <option value="Primary 4">Primary 4</option>
+                <option value="Primary 5">Primary 5</option>
+                <option value="Primary 6">Primary 6</option>
+              </select>
+            </div>
+            <div>
+              <label for="newStudentGender">Gender</label>
+              <select id="newStudentGender" required>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+            <div>
+              <button type="submit" class="btn-green" id="studentFormBtn">Add Student</button>
+            </div>
+          </form>
+
+          <div class="form-actions">
+            <label class="btn-sm" style="cursor:pointer;width:auto;padding:0.65rem 1rem;border:1px solid var(--border);border-radius:4px;">
+              Import CSV
+              <input type="file" id="csvImport" accept=".csv" hidden>
+            </label>
+            <button type="button" class="btn-sm" id="exportStudentsBtn">Export CSV</button>
+            <button type="button" class="btn-sm" id="promoteClassBtn">Promote Class (JHS 1 → JHS 2)</button>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Class</th>
+                <th>Gender</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody">
+              <tr><td colspan="5">No students yet. Add one above.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="dashboard-view hidden" id="viewSubjects">
+          <p class="view-heading">Subjects</p>
+          <p class="view-subtitle">Manage subjects used for score entry and report cards.</p>
+
+          <form class="inline-form" id="subjectForm">
+            <div>
+              <label for="newSubjectName">Subject Name</label>
+              <input type="text" id="newSubjectName" required placeholder="e.g. Mathematics">
+            </div>
+            <div>
+              <button type="submit" class="btn-green">Add Subject</button>
+            </div>
+          </form>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="subjectsTableBody">
+              <tr><td colspan="2">Loading subjects...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="dashboard-view hidden" id="viewHistory">
+          <p class="view-heading">History</p>
+          <p class="view-subtitle">Saved reports appear as tabs. Click a name to open the full report.</p>
+          <section class="history-section">
+            <p class="history-empty" id="historyEmpty">No saved reports yet.</p>
+            <div class="history-tabs hidden" id="historyTabs"></div>
+          </section>
+        </div>
+
+        <div class="dashboard-view hidden" id="viewProfile">
+          <p class="view-heading">Profile</p>
+          <p class="view-subtitle">Your account and school settings.</p>
+          <div class="profile-card">
+            <dl>
+              <dt>Name</dt>
+              <dd id="profileName">—</dd>
+              <dt>Email</dt>
+              <dd id="profileEmail">—</dd>
+            </dl>
+            <button type="button" class="profile-sign-out" id="signOutBtn">Sign Out</button>
+          </div>
+
+          <div class="settings-section profile-card" style="max-width:100%;background:var(--white);">
+            <h3>School Branding (Report Card)</h3>
+            <form id="schoolForm">
+              <div class="grid">
+                <div>
+                  <label for="schoolName">School Name</label>
+                  <input type="text" id="schoolName" placeholder="e.g. Accra Basic School">
+                </div>
+                <div>
+                  <label for="schoolMotto">Motto</label>
+                  <input type="text" id="schoolMotto" placeholder="e.g. Knowledge is Power">
+                </div>
+                <div>
+                  <label for="headteacher">Headteacher Name</label>
+                  <input type="text" id="headteacher" placeholder="e.g. Mrs. Adwoa Mensah">
+                </div>
+              </div>
+              <button type="submit" class="btn-green" style="width:auto;margin-top:1rem;">Save School Settings</button>
+              <p class="save-status" id="schoolSaveStatus"></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="report-modal hidden" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportStudentName">
+    <div class="report-modal-backdrop" id="reportModalBackdrop"></div>
+    <div class="report-modal-panel">
+      <button type="button" class="modal-close" id="closeReportModal" aria-label="Close report">&times;</button>
+      <section class="results" id="results">
+        <div class="school-report-header" id="schoolReportHeader">
+          <img src="davinci_a_logo_for_a_website_named_student_grade_report.png" alt="School logo" id="reportSchoolLogo">
+          <h3 id="reportSchoolName">School Name</h3>
+          <p class="motto" id="reportSchoolMotto"></p>
+          <p style="margin-top:0.5rem;font-size:0.95rem;color:var(--blue);font-weight:600;" id="reportTermTitle">TERM 1 REPORT CARD</p>
+        </div>
+
+        <div class="report-header">
+          <p class="student-name" id="reportStudentName"></p>
+          <p class="student-class" id="reportStudentClass"></p>
+        </div>
+
+        <p class="report-section-title">Student Information</p>
+        <dl>
+          <dt>Student ID</dt>
+          <dd id="outStudentId"></dd>
+          <dt>Name</dt>
+          <dd id="outName"></dd>
+          <dt>Class</dt>
+          <dd id="outClass"></dd>
+          <dt>Gender</dt>
+          <dd id="outGender"></dd>
+          <dt>Term</dt>
+          <dd id="outTerm"></dd>
+          <dt>Academic Year</dt>
+          <dd id="outYear"></dd>
+        </dl>
+
+        <p class="report-section-title">Results</p>
+        <table class="grades-table">
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+          <tbody id="gradesBody"></tbody>
+        </table>
+
+        <div class="summary-box">
+          <p class="report-section-title">Summary</p>
+          <dl>
+            <dt>Total</dt>
+            <dd id="outTotal"></dd>
+            <dt>Average</dt>
+            <dd id="outAverage"></dd>
+            <dt>Grade</dt>
+            <dd class="grade" id="outGrade"></dd>
+          </dl>
+        </div>
+
+        <div class="remarks-box">
+          <p class="report-section-title" style="margin-top:0;">Teacher's Remarks</p>
+          <p id="outRemarks">—</p>
+        </div>
+
+        <div class="signature-line">
+          <div class="line"></div>
+          <p id="outHeadteacher">Headteacher's Signature</p>
+        </div>
+
+        <p class="report-date" id="reportDate"></p>
+
+        <div class="results-actions">
+          <button type="button" class="export-btn" id="printBtn">Print</button>
+          <button type="button" class="export-btn" id="exportBtn">Export Excel</button>
+          <button type="button" class="export-btn" id="editReportBtn">Edit Marks</button>
+          <p class="save-status" id="saveStatus"></p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_SUBJECTS = [
+      { key: "maths", name: "Mathematics" },
+      { key: "english", name: "English" },
+      { key: "science", name: "Science" },
+      { key: "social", name: "Social Studies" },
+      { key: "careertech", name: "Career Technology" },
+      { key: "french", name: "French" },
+      { key: "computing", name: "Computing" },
+      { key: "rme", name: "RME" },
+      { key: "gh", name: "Ghanaian Language" },
+      { key: "ca", name: "Creative Arts" }
+    ];
+
+    const CLASS_OPTIONS = ["Primary 4", "Primary 5", "Primary 6", "JHS 1", "JHS 2", "JHS 3"];
+    const CLASS_PROMOTE = { "JHS 1": "JHS 2", "JHS 2": "JHS 3", "Primary 4": "Primary 5", "Primary 5": "Primary 6", "Primary 6": "JHS 1" };
+    window.CLASS_OPTIONS = CLASS_OPTIONS;
+    window.CLASS_PROMOTE = CLASS_PROMOTE;
+    window.DEFAULT_SUBJECTS = DEFAULT_SUBJECTS;
+
+    let lastReport = null;
+    let editingReportId = null;
+    let schoolSettings = { schoolName: "", motto: "", headteacher: "" };
+    window.schoolSettings = schoolSettings;
+
+    function getLetterGrade(average) {
+      if (average >= 75) return "A";
+      if (average >= 65) return "B";
+      if (average >= 55) return "C";
+      if (average >= 45) return "D";
+      return "F";
+    }
+
+    function buildScoresTable(subjectList) {
+      const tbody = document.getElementById("scoresTableBody");
+      const list = subjectList || (window.getSubjectsList ? window.getSubjectsList() : DEFAULT_SUBJECTS);
+      tbody.innerHTML = "";
+      if (!list.length) {
+        tbody.innerHTML = "<tr><td colspan=\"2\">Add subjects first.</td></tr>";
+        return;
+      }
+      list.forEach(function (sub) {
+        const row = document.createElement("tr");
+        row.innerHTML =
+          "<td>" + sub.name + "</td>" +
+          '<td><input type="number" id="score_' + sub.key + '" min="0" max="100" data-subject="' + sub.name + '" data-key="' + sub.key + '"></td>';
+        tbody.appendChild(row);
+      });
+    }
+
+    buildScoresTable();
+    document.getElementById("academicYear").value = String(new Date().getFullYear());
+
+    function applySchoolBrandingToReport(report) {
+      const settings = report.school || window.schoolSettings || schoolSettings;
+      document.getElementById("reportSchoolName").textContent = settings.schoolName || "School Name";
+      document.getElementById("reportSchoolMotto").textContent = settings.motto ? '"' + settings.motto + '"' : "";
+      document.getElementById("reportTermTitle").textContent = (report.term || "TERM 1") + " REPORT CARD";
+      document.getElementById("outHeadteacher").textContent = settings.headteacher || "Headteacher's Signature";
+    }
+
+    function clearReportForm() {
+      document.getElementById("studentSelect").value = "";
+      document.getElementById("remarks").value = "";
+      document.getElementById("displayStudentId").textContent = "—";
+      document.getElementById("displayName").textContent = "—";
+      document.getElementById("displayClass").textContent = "—";
+      document.getElementById("displayGender").textContent = "—";
+      buildScoresTable();
+      editingReportId = null;
+    }
+
+    window.resetEditingReport = function () {
+      editingReportId = null;
+    };
+
+    window.rebuildScoresTable = buildScoresTable;
+
+    function fillStudentDisplay(student) {
+      document.getElementById("displayStudentId").textContent = student.studentId;
+      document.getElementById("displayName").textContent = student.name;
+      document.getElementById("displayClass").textContent = student.class;
+      document.getElementById("displayGender").textContent = student.gender;
+    }
+
+    function collectScoresFromForm() {
+      const list = window.getSubjectsList ? window.getSubjectsList() : DEFAULT_SUBJECTS;
+      const entries = [];
+      let total = 0;
+      list.forEach(function (sub) {
+        const input = document.getElementById("score_" + sub.key);
+        if (!input || input.value === "") return;
+        const score = parseInt(input.value, 10);
+        if (isNaN(score)) return;
+        entries.push({ subject: sub.name, subjectKey: sub.key, score: score });
+        total += score;
+      });
+      return { entries: entries, total: total };
+    }
+
+    function fillScoresInForm(results) {
+      if (!results) return;
+      results.forEach(function (r) {
+        const input = document.getElementById("score_" + r.subjectKey);
+        if (input) input.value = r.score;
+      });
+    }
+
+    document.getElementById("studentSelect").addEventListener("change", async function () {
+      const student = window.getStudentById ? window.getStudentById(this.value) : null;
+      if (!student) {
+        document.getElementById("displayStudentId").textContent = "—";
+        document.getElementById("displayName").textContent = "—";
+        document.getElementById("displayClass").textContent = "—";
+        document.getElementById("displayGender").textContent = "—";
+        return;
+      }
+      fillStudentDisplay(student);
+      if (window.loadResultsForForm) {
+        const results = await window.loadResultsForForm(
+          student.id,
+          document.getElementById("term").value,
+          document.getElementById("academicYear").value
+        );
+        fillScoresInForm(results);
+      }
+    });
+
+    document.getElementById("term").addEventListener("change", function () {
+      document.getElementById("studentSelect").dispatchEvent(new Event("change"));
+    });
+    document.getElementById("academicYear").addEventListener("change", function () {
+      document.getElementById("studentSelect").dispatchEvent(new Event("change"));
+    });
+
+    document.getElementById("clearFormBtn").addEventListener("click", clearReportForm);
+
+    document.getElementById("saveScoresBtn").addEventListener("click", async function () {
+      const studentDocId = document.getElementById("studentSelect").value;
+      if (!studentDocId) {
+        document.getElementById("errorMsg").textContent = "Please select a student.";
+        document.getElementById("errorMsg").classList.add("visible");
+        return;
+      }
+      const { entries } = collectScoresFromForm();
+      if (!entries.length) {
+        document.getElementById("errorMsg").textContent = "Enter at least one score.";
+        document.getElementById("errorMsg").classList.add("visible");
+        return;
+      }
+      document.getElementById("errorMsg").classList.remove("visible");
+      if (window.saveResults) {
+        await window.saveResults({
+          studentDocId: studentDocId,
+          term: document.getElementById("term").value,
+          academicYear: document.getElementById("academicYear").value,
+          entries: entries
+        });
+      }
+    });
+
+    document.getElementById("editReportBtn").addEventListener("click", function () {
+      if (!lastReport) return;
+      document.getElementById("studentSelect").value = lastReport.studentDocId || "";
+      document.getElementById("term").value = lastReport.term || "Term 1";
+      document.getElementById("academicYear").value = lastReport.academicYear || "2026";
+      document.getElementById("remarks").value = lastReport.remarks || "";
+      const student = window.getStudentById ? window.getStudentById(lastReport.studentDocId) : null;
+      if (student) fillStudentDisplay(student);
+      fillScoresInForm(lastReport.results);
+      editingReportId = lastReport.id || null;
+      closeReportModal();
+      switchDashboardView("dashboard");
+    });
+
+    document.getElementById("printBtn").addEventListener("click", function () {
+      window.print();
+    });
+
+    function setActiveHistoryTab(reportId) {
+      window.activeHistoryTabId = reportId;
+      document.querySelectorAll(".history-tab").forEach(function (tab) {
+        tab.classList.toggle("active", tab.dataset.reportId === reportId);
+      });
+    }
+
+    function openReportModal(reportId) {
+      document.getElementById("reportModal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      if (reportId) {
+        setActiveHistoryTab(reportId);
+      }
+    }
+
+    function closeReportModal() {
+      document.getElementById("reportModal").classList.add("hidden");
+      document.body.style.overflow = "";
+      window.activeHistoryTabId = null;
+      document.querySelectorAll(".history-tab").forEach(function (tab) {
+        tab.classList.remove("active");
+      });
+    }
+
+    window.closeReportModal = closeReportModal;
+    window.setActiveHistoryTab = setActiveHistoryTab;
+
+    function renderReport(report, reportId) {
+      lastReport = report;
+      applySchoolBrandingToReport(report);
+
+      document.getElementById("reportStudentName").textContent = "Student: " + report.name;
+      document.getElementById("reportStudentClass").textContent = "Class: " + report.class;
+      document.getElementById("outStudentId").textContent = report.studentId || "—";
+      document.getElementById("outName").textContent = report.name;
+      document.getElementById("outClass").textContent = report.class;
+      document.getElementById("outGender").textContent = report.gender || "—";
+      document.getElementById("outTerm").textContent = report.term || "—";
+      document.getElementById("outYear").textContent = report.academicYear || "—";
+      document.getElementById("outTotal").textContent = report.total;
+      document.getElementById("outAverage").textContent = Number(report.average).toFixed(1) + "%";
+      document.getElementById("outGrade").textContent = report.grade;
+      document.getElementById("outRemarks").textContent = report.remarks || "—";
+
+      const reportDate = report.preparedOn || new Date().toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+      document.getElementById("reportDate").textContent = "Generated on " + reportDate;
+
+      const gradesBody = document.getElementById("gradesBody");
+      gradesBody.innerHTML = "";
+      (report.results || []).forEach(function (r) {
+        const row = document.createElement("tr");
+        row.innerHTML = "<td>" + r.subject + "</td><td>" + r.score + "</td>";
+        gradesBody.appendChild(row);
+      });
+
+      openReportModal(reportId || report.id || null);
+    }
+
+    window.renderReport = renderReport;
+
+    function switchDashboardView(view) {
+      document.getElementById("viewHome").classList.toggle("hidden", view !== "dashboard");
+      document.getElementById("viewStudents").classList.toggle("hidden", view !== "students");
+      document.getElementById("viewSubjects").classList.toggle("hidden", view !== "subjects");
+      document.getElementById("viewHistory").classList.toggle("hidden", view !== "history");
+      document.getElementById("viewProfile").classList.toggle("hidden", view !== "profile");
+
+      document.querySelectorAll(".sidebar-link").forEach(function (link) {
+        link.classList.toggle("active", link.dataset.view === view);
+      });
+
+      const subtitles = {
+        dashboard: "Select student, enter scores, save results, and generate report cards.",
+        students: "Register students with ID, name, class, and gender.",
+        subjects: "Manage subjects for score entry.",
+        history: "Saved report cards. Click a name to open.",
+        profile: "Account and school branding settings."
+      };
+      document.getElementById("headerSubtitle").textContent = subtitles[view] || "";
+    }
+
+    window.switchDashboardView = switchDashboardView;
+
+    document.querySelectorAll(".sidebar-link").forEach(function (link) {
+      link.addEventListener("click", function () {
+        switchDashboardView(link.dataset.view);
+      });
+    });
+
+    document.getElementById("headerBrand").addEventListener("click", function () {
+      if (!document.getElementById("appScreen").classList.contains("hidden")) {
+        switchDashboardView("dashboard");
+      }
+    });
+
+    document.getElementById("closeReportModal").addEventListener("click", closeReportModal);
+    document.getElementById("reportModalBackdrop").addEventListener("click", closeReportModal);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !document.getElementById("reportModal").classList.contains("hidden")) {
+        closeReportModal();
+      }
+    });
+
+    document.getElementById("reportForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const errorMsg = document.getElementById("errorMsg");
+      errorMsg.classList.remove("visible");
+
+      const studentDocId = document.getElementById("studentSelect").value;
+      const student = window.getStudentById ? window.getStudentById(studentDocId) : null;
+      if (!student) {
+        errorMsg.textContent = "Please select a student.";
+        errorMsg.classList.add("visible");
+        return;
+      }
+
+      const term = document.getElementById("term").value;
+      const academicYear = document.getElementById("academicYear").value;
+      const remarks = document.getElementById("remarks").value.trim();
+
+      let entries = [];
+      let total = 0;
+
+      const collected = collectScoresFromForm();
+      if (collected.entries.length) {
+        if (window.saveResults) {
+          await window.saveResults({
+            studentDocId: studentDocId,
+            term: term,
+            academicYear: academicYear,
+            entries: collected.entries
+          });
+        }
+        entries = collected.entries;
+        total = collected.total;
+      } else if (window.loadResultsForForm) {
+        entries = await window.loadResultsForForm(studentDocId, term, academicYear);
+        total = entries.reduce(function (sum, r) { return sum + r.score; }, 0);
+      }
+
+      if (!entries.length) {
+        errorMsg.textContent = "No scores found. Enter scores and click Save Scores first.";
+        errorMsg.classList.add("visible");
+        return;
+      }
+
+      const average = total / entries.length;
+      const grade = getLetterGrade(average);
+
+      const report = {
+        studentDocId: studentDocId,
+        studentId: student.studentId,
+        name: student.name,
+        class: student.class,
+        gender: student.gender,
+        term: term,
+        academicYear: academicYear,
+        results: entries,
+        total: total,
+        average: average,
+        grade: grade,
+        remarks: remarks,
+        school: { ...(window.schoolSettings || schoolSettings) },
+        preparedOn: new Date().toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        })
+      };
+
+      if (editingReportId) {
+        report.id = editingReportId;
+      }
+
+      if (window.generateReportCard) {
+        const saved = await window.generateReportCard(report);
+        renderReport(saved, saved.id);
+      } else {
+        renderReport(report);
+      }
+    });
+
+    function exportToExcel() {
+      if (!lastReport) return;
+
+      if (window.logReportExport) {
+        window.logReportExport();
+      }
+
+      const school = lastReport.school || schoolSettings;
+      const rows = [
+        [school.schoolName || "SCHOOL REPORT CARD"],
+        [(lastReport.term || "") + " REPORT CARD"],
+        [],
+        ["Student", lastReport.name],
+        ["Student ID", lastReport.studentId || "—"],
+        ["Class", lastReport.class],
+        ["Gender", lastReport.gender || "—"],
+        ["Academic Year", lastReport.academicYear || "—"],
+        [],
+        ["Subject", "Score"]
+      ];
+
+      (lastReport.results || []).forEach(function (r) {
+        rows.push([r.subject, r.score]);
+      });
+
+      rows.push(
+        [],
+        ["Total", lastReport.total],
+        ["Average", Number(lastReport.average).toFixed(1) + "%"],
+        ["Grade", lastReport.grade],
+        [],
+        ["Teacher's Remarks", lastReport.remarks || "—"]
+      );
+
+      const worksheet = XLSX.utils.aoa_to_sheet(rows);
+      worksheet["!cols"] = [{ wch: 22 }, { wch: 18 }];
+
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Report");
+
+      const safeName = lastReport.name.trim().replace(/[^\w\s-]/g, "").replace(/\s+/g, "_") || "Student";
+      XLSX.writeFile(workbook, safeName + "_Report.xlsx");
+    }
+
+    document.getElementById("exportBtn").addEventListener("click", exportToExcel);
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-analytics.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signInWithPopup,
+      GoogleAuthProvider,
+      signOut,
+      onAuthStateChanged,
+      setPersistence,
+      browserLocalPersistence
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      doc,
+      setDoc,
+      getDoc,
+      query,
+      where,
+      orderBy,
+      getDocs,
+      serverTimestamp,
+      enableIndexedDbPersistence
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAvAH6ePWWC3xzKdS_BpChT6EbHAU3Gd8U",
+      authDomain: "sgr2-5e6f9.firebaseapp.com",
+      projectId: "sgr2-5e6f9",
+      storageBucket: "sgr2-5e6f9.firebasestorage.app",
+      messagingSenderId: "174353083955",
+      appId: "1:174353083955:web:45aab2803025e9f033bd46",
+      measurementId: "G-DX667T0Z7T"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    let analytics = null;
+    try {
+      analytics = getAnalytics(app);
+    } catch (e) {}
+
+    await setPersistence(auth, browserLocalPersistence);
+
+    enableIndexedDbPersistence(db).catch(function () {});
+
+    window.addEventListener("online", function () {
+      document.getElementById("offlineBadge").classList.remove("visible");
+    });
+    window.addEventListener("offline", function () {
+      document.getElementById("offlineBadge").classList.add("visible");
+    });
+    if (!navigator.onLine) {
+      document.getElementById("offlineBadge").classList.add("visible");
+    }
+
+    const authScreen = document.getElementById("authScreen");
+    const appScreen = document.getElementById("appScreen");
+    const authLoading = document.getElementById("authLoading");
+    const headerSubtitle = document.getElementById("headerSubtitle");
+    const authForm = document.getElementById("authForm");
+    const authTitle = document.getElementById("authTitle");
+    const authSubmitBtn = document.getElementById("authSubmitBtn");
+    const authToggleBtn = document.getElementById("authToggleBtn");
+    const authError = document.getElementById("authError");
+    const historyTabs = document.getElementById("historyTabs");
+    const historyEmpty = document.getElementById("historyEmpty");
+    const saveStatus = document.getElementById("saveStatus");
+
+    let isSignUpMode = false;
+    let currentUser = null;
+    let savedReports = [];
+    let savedStudents = [];
+    let savedSubjects = [];
+    let editingStudentId = null;
+    let schoolSettings = { schoolName: "", motto: "", headteacher: "" };
+
+    function cacheLocally(key, data) {
+      if (!currentUser) return;
+      try {
+        localStorage.setItem("sgr_" + currentUser.uid + "_" + key, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function loadLocalCache(key) {
+      if (!currentUser) return null;
+      try {
+        const raw = localStorage.getItem("sgr_" + currentUser.uid + "_" + key);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function setSchoolSaveStatus(message, isError) {
+      const el = document.getElementById("schoolSaveStatus");
+      el.textContent = message;
+      el.classList.add("visible");
+      el.classList.toggle("error", !!isError);
+    }
+
+    function applySchoolSettingsToUI() {
+      document.getElementById("schoolName").value = schoolSettings.schoolName || "";
+      document.getElementById("schoolMotto").value = schoolSettings.motto || "";
+      document.getElementById("headteacher").value = schoolSettings.headteacher || "";
+      window.schoolSettings = schoolSettings;
+    }
+
+    async function loadSchoolSettings(user) {
+      try {
+        const snap = await getDoc(doc(db, "users", user.uid, "settings", "school"));
+        if (snap.exists()) {
+          schoolSettings = snap.data();
+        } else {
+          const cached = loadLocalCache("school");
+          if (cached) schoolSettings = cached;
+        }
+      } catch (e) {
+        const cached = loadLocalCache("school");
+        if (cached) schoolSettings = cached;
+      }
+      applySchoolSettingsToUI();
+      if (window.schoolSettings !== undefined) {
+        Object.assign(window, { schoolSettings: schoolSettings });
+      }
+    }
+
+    async function saveSchoolSettings(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      schoolSettings = {
+        schoolName: document.getElementById("schoolName").value.trim(),
+        motto: document.getElementById("schoolMotto").value.trim(),
+        headteacher: document.getElementById("headteacher").value.trim()
+      };
+
+      try {
+        await setDoc(doc(db, "users", currentUser.uid, "settings", "school"), schoolSettings);
+        cacheLocally("school", schoolSettings);
+        applySchoolSettingsToUI();
+        setSchoolSaveStatus("School settings saved.");
+      } catch (e) {
+        cacheLocally("school", schoolSettings);
+        applySchoolSettingsToUI();
+        setSchoolSaveStatus("Saved locally. Will sync when online.", true);
+      }
+    }
+
+    document.getElementById("schoolForm").addEventListener("submit", saveSchoolSettings);
+
+    function studentFromFirestore(docSnap) {
+      const data = docSnap.data();
+      return {
+        id: docSnap.id,
+        studentId: data.studentId || data.indexNumber || "",
+        name: data.name,
+        class: data.class,
+        gender: data.gender || "—"
+      };
+    }
+
+    function renderStudentSelect() {
+      const select = document.getElementById("studentSelect");
+      const current = select.value;
+      select.innerHTML = '<option value="">— Choose student —</option>';
+      savedStudents.forEach(function (student) {
+        const opt = document.createElement("option");
+        opt.value = student.id;
+        opt.textContent = student.studentId + " — " + student.name + " (" + student.class + ")";
+        select.appendChild(opt);
+      });
+      if (current) select.value = current;
+    }
+
+    function renderStudentsTable() {
+      const tbody = document.getElementById("studentsTableBody");
+      tbody.innerHTML = "";
+
+      if (!savedStudents.length) {
+        tbody.innerHTML = "<tr><td colspan=\"5\">No students yet. Add one above.</td></tr>";
+        return;
+      }
+
+      savedStudents.forEach(function (student) {
+        const tr = document.createElement("tr");
+        tr.innerHTML =
+          "<td>" + student.studentId + "</td>" +
+          "<td>" + student.name + "</td>" +
+          "<td>" + student.class + "</td>" +
+          "<td>" + student.gender + "</td>" +
+          '<td><button type="button" class="btn-sm edit-student" data-id="' + student.id + '">Edit</button>' +
+          '<button type="button" class="btn-sm move-student" data-id="' + student.id + '">Move Class</button></td>';
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll(".edit-student").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const student = savedStudents.find(function (s) { return s.id === btn.dataset.id; });
+          if (!student) return;
+          editingStudentId = student.id;
+          document.getElementById("newStudentId").value = student.studentId;
+          document.getElementById("newStudentName").value = student.name;
+          document.getElementById("newStudentClass").value = student.class;
+          document.getElementById("newStudentGender").value = student.gender;
+          document.getElementById("studentFormBtn").textContent = "Update Student";
+        });
+      });
+
+      tbody.querySelectorAll(".move-student").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          const student = savedStudents.find(function (s) { return s.id === btn.dataset.id; });
+          if (!student) return;
+          const nextClass = prompt("Move " + student.name + " to which class?", student.class);
+          if (!nextClass || !window.CLASS_OPTIONS.includes(nextClass)) return;
+          try {
+            await updateDoc(doc(db, "users", currentUser.uid, "students", student.id), { class: nextClass });
+            await loadStudents(currentUser);
+          } catch (e) {
+            alert("Could not move student. Check your connection.");
+          }
+        });
+      });
+    }
+
+    window.getStudentById = function (id) {
+      return savedStudents.find(function (s) { return s.id === id; }) || null;
+    };
+
+    async function loadStudents(user) {
+      try {
+        const snap = await getDocs(collection(db, "users", user.uid, "students"));
+        savedStudents = snap.docs.map(studentFromFirestore).sort(function (a, b) {
+          return a.name.localeCompare(b.name);
+        });
+        cacheLocally("students", savedStudents);
+      } catch (e) {
+        const cached = loadLocalCache("students");
+        if (cached) savedStudents = cached;
+      }
+      renderStudentsTable();
+      renderStudentSelect();
+    }
+
+    document.getElementById("studentForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const payload = {
+        studentId: document.getElementById("newStudentId").value.trim(),
+        name: document.getElementById("newStudentName").value.trim(),
+        class: document.getElementById("newStudentClass").value,
+        gender: document.getElementById("newStudentGender").value,
+        updatedAt: serverTimestamp()
+      };
+
+      try {
+        if (editingStudentId) {
+          await updateDoc(doc(db, "users", currentUser.uid, "students", editingStudentId), payload);
+          editingStudentId = null;
+          document.getElementById("studentFormBtn").textContent = "Add Student";
+        } else {
+          payload.createdAt = serverTimestamp();
+          await addDoc(collection(db, "users", currentUser.uid, "students"), payload);
+        }
+        document.getElementById("studentForm").reset();
+        await loadStudents(currentUser);
+      } catch (err) {
+        alert("Could not save student. Check your connection.");
+      }
+    });
+
+    document.getElementById("csvImport").addEventListener("change", async function (e) {
+      const file = e.target.files[0];
+      if (!file || !currentUser) return;
+      const text = await file.text();
+      const lines = text.trim().split(/\r?\n/).slice(1);
+      for (const line of lines) {
+        const parts = line.split(",").map(function (p) { return p.trim().replace(/^"|"$/g, ""); });
+        if (parts.length >= 3) {
+          await addDoc(collection(db, "users", currentUser.uid, "students"), {
+            name: parts[0],
+            studentId: parts[1],
+            class: parts[2],
+            gender: parts[3] || "Male",
+            createdAt: serverTimestamp()
+          });
+        }
+      }
+      e.target.value = "";
+      await loadStudents(currentUser);
+    });
+
+    document.getElementById("exportStudentsBtn").addEventListener("click", function () {
+      const rows = [["Name", "Student ID", "Class", "Gender"]];
+      savedStudents.forEach(function (s) {
+        rows.push([s.name, s.studentId, s.class, s.gender]);
+      });
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Students");
+      XLSX.writeFile(wb, "students.csv");
+    });
+
+    document.getElementById("promoteClassBtn").addEventListener("click", async function () {
+      if (!currentUser || !savedStudents.length) return;
+      const fromClass = prompt("Promote students from which class? (e.g. JHS 1)", "JHS 1");
+      if (!fromClass || !window.CLASS_PROMOTE[fromClass]) {
+        alert("Invalid class or no promotion path defined.");
+        return;
+      }
+      const toClass = window.CLASS_PROMOTE[fromClass];
+      if (!confirm("Move all " + fromClass + " students to " + toClass + "?")) return;
+
+      const toMove = savedStudents.filter(function (s) { return s.class === fromClass; });
+      for (const student of toMove) {
+        await updateDoc(doc(db, "users", currentUser.uid, "students", student.id), { class: toClass });
+      }
+      await loadStudents(currentUser);
+    });
+
+    window.getAllReports = function () {
+      return savedReports;
+    };
+
+    window.getSubjectsList = function () {
+      return savedSubjects;
+    };
+
+    function resultDocId(studentDocId, subjectKey, term, year) {
+      return studentDocId + "_" + subjectKey + "_" + term.replace(/\s/g, "") + "_" + year;
+    }
+
+    function subjectFromFirestore(docSnap) {
+      const data = docSnap.data();
+      return { id: docSnap.id, key: data.key, name: data.name };
+    }
+
+    function renderSubjectsTable() {
+      const tbody = document.getElementById("subjectsTableBody");
+      tbody.innerHTML = "";
+      if (!savedSubjects.length) {
+        tbody.innerHTML = "<tr><td colspan=\"2\">No subjects. Add one above.</td></tr>";
+        return;
+      }
+      savedSubjects.forEach(function (sub) {
+        const tr = document.createElement("tr");
+        tr.innerHTML =
+          "<td>" + sub.name + "</td>" +
+          '<td><button type="button" class="btn-sm delete-subject" data-id="' + sub.id + '">Remove</button></td>';
+        tbody.appendChild(tr);
+      });
+      tbody.querySelectorAll(".delete-subject").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          if (!confirm("Remove this subject?")) return;
+          try {
+            await deleteDoc(doc(db, "users", currentUser.uid, "subjects", btn.dataset.id));
+            await loadSubjects(currentUser);
+          } catch (e) {
+            alert("Could not remove subject.");
+          }
+        });
+      });
+      if (window.rebuildScoresTable) {
+        window.rebuildScoresTable(savedSubjects);
+      }
+    }
+
+    async function loadSubjects(user) {
+      try {
+        const snap = await getDocs(collection(db, "users", user.uid, "subjects"));
+        savedSubjects = snap.docs.map(subjectFromFirestore).sort(function (a, b) {
+          return a.name.localeCompare(b.name);
+        });
+        if (!savedSubjects.length) {
+          for (const sub of window.DEFAULT_SUBJECTS) {
+            await addDoc(collection(db, "users", user.uid, "subjects"), {
+              key: sub.key,
+              name: sub.name,
+              createdAt: serverTimestamp()
+            });
+          }
+          const snap2 = await getDocs(collection(db, "users", user.uid, "subjects"));
+          savedSubjects = snap2.docs.map(subjectFromFirestore);
+        }
+        cacheLocally("subjects", savedSubjects);
+      } catch (e) {
+        const cached = loadLocalCache("subjects");
+        if (cached && cached.length) savedSubjects = cached;
+        else savedSubjects = window.DEFAULT_SUBJECTS.map(function (s) { return { id: s.key, key: s.key, name: s.name }; });
+      }
+      renderSubjectsTable();
+    }
+
+    document.getElementById("subjectForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const name = document.getElementById("newSubjectName").value.trim();
+      const key = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "subject";
+      try {
+        await addDoc(collection(db, "users", currentUser.uid, "subjects"), {
+          key: key,
+          name: name,
+          createdAt: serverTimestamp()
+        });
+        document.getElementById("newSubjectName").value = "";
+        await loadSubjects(currentUser);
+      } catch (err) {
+        alert("Could not add subject.");
+      }
+    });
+
+    async function saveResults(data) {
+      if (!currentUser) return;
+      const student = savedStudents.find(function (s) { return s.id === data.studentDocId; });
+      if (!student) return;
+
+      const statusEl = document.getElementById("formSaveStatus");
+      try {
+        for (const entry of data.entries) {
+          const rid = resultDocId(data.studentDocId, entry.subjectKey, data.term, data.academicYear);
+          await setDoc(doc(db, "users", currentUser.uid, "results", rid), {
+            studentDocId: data.studentDocId,
+            studentId: student.studentId,
+            subject: entry.subject,
+            subjectKey: entry.subjectKey,
+            score: entry.score,
+            term: data.term,
+            academicYear: data.academicYear,
+            updatedAt: serverTimestamp()
+          });
+        }
+        statusEl.textContent = "Scores saved.";
+        statusEl.classList.add("visible");
+        statusEl.classList.remove("error");
+      } catch (e) {
+        statusEl.textContent = "Could not save scores. Check connection.";
+        statusEl.classList.add("visible", "error");
+      }
+    }
+
+    window.saveResults = saveResults;
+
+    async function loadResultsForForm(studentDocId, term, academicYear) {
+      if (!currentUser) return [];
+      try {
+        const snap = await getDocs(collection(db, "users", currentUser.uid, "results"));
+        return snap.docs
+          .map(function (d) { return d.data(); })
+          .filter(function (r) {
+            return r.studentDocId === studentDocId && r.term === term && r.academicYear === academicYear;
+          })
+          .map(function (r) {
+            return { subject: r.subject, subjectKey: r.subjectKey, score: r.score };
+          });
+      } catch (e) {
+        return [];
+      }
+    }
+
+    window.loadResultsForForm = loadResultsForForm;
+
+    function reportFromFirestore(docSnap) {
+      const data = docSnap.data();
+      return {
+        id: docSnap.id,
+        studentDocId: data.studentDocId,
+        studentId: data.studentId || "",
+        name: data.name,
+        class: data.class,
+        gender: data.gender || "",
+        term: data.term,
+        academicYear: data.academicYear,
+        results: data.results || [],
+        total: data.total,
+        average: data.average,
+        grade: data.grade,
+        remarks: data.remarks || "",
+        school: data.school || null,
+        preparedOn: data.preparedOn || formatHistoryDate(data.createdAt)
+      };
+    }
+
+    async function generateReportCard(report) {
+      if (!currentUser) return report;
+
+      const payload = {
+        studentDocId: report.studentDocId,
+        studentId: report.studentId,
+        name: report.name,
+        class: report.class,
+        gender: report.gender,
+        term: report.term,
+        academicYear: report.academicYear,
+        results: report.results,
+        total: report.total,
+        average: report.average,
+        grade: report.grade,
+        remarks: report.remarks,
+        school: report.school || schoolSettings,
+        preparedOn: report.preparedOn,
+        updatedAt: serverTimestamp()
+      };
+
+      try {
+        if (report.id) {
+          await updateDoc(doc(db, "users", currentUser.uid, "reportCards", report.id), payload);
+          report.id = report.id;
+        } else {
+          payload.createdAt = serverTimestamp();
+          const docRef = await addDoc(collection(db, "users", currentUser.uid, "reportCards"), payload);
+          report.id = docRef.id;
+        }
+        await loadReportHistory(currentUser);
+        setSaveStatus("Report card saved.");
+        if (window.resetEditingReport) window.resetEditingReport();
+        return report;
+      } catch (e) {
+        setSaveStatus("Saved locally. Will sync when online.", true);
+        return report;
+      }
+    }
+
+    window.generateReportCard = generateReportCard;
+
+    function clearAuthError() {
+      authError.textContent = "";
+      authError.classList.remove("visible");
+    }
+
+    function setSaveStatus(message, isError) {
+      saveStatus.textContent = message;
+      saveStatus.classList.add("visible");
+      saveStatus.classList.toggle("error", !!isError);
+    }
+
+    function clearSaveStatus() {
+      saveStatus.textContent = "";
+      saveStatus.classList.remove("visible", "error");
+    }
+
+    function formatHistoryDate(timestamp) {
+      if (!timestamp) {
+        return "Unknown date";
+      }
+      const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+      return date.toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
+    function renderHistoryList() {
+      historyTabs.innerHTML = "";
+
+      if (!savedReports.length) {
+        historyEmpty.classList.remove("hidden");
+        historyTabs.classList.add("hidden");
+        return;
+      }
+
+      historyEmpty.classList.add("hidden");
+      historyTabs.classList.remove("hidden");
+
+      savedReports.forEach(function (report) {
+        const tab = document.createElement("button");
+        tab.type = "button";
+        tab.className = "history-tab";
+        tab.dataset.reportId = report.id;
+        tab.textContent = report.name + " (" + (report.term || "") + ")";
+        tab.title = "View report for " + report.name;
+
+        tab.addEventListener("click", function () {
+          window.renderReport(report, report.id);
+        });
+
+        historyTabs.appendChild(tab);
+      });
+
+      if (window.activeHistoryTabId && window.setActiveHistoryTab) {
+        window.setActiveHistoryTab(window.activeHistoryTabId);
+      }
+    }
+
+    function showAuthError(message) {
+      authError.textContent = message;
+      authError.classList.add("visible");
+    }
+
+    async function loadReportHistory(user) {
+      try {
+        const ref = collection(db, "users", user.uid, "reportCards");
+        const q = query(ref, orderBy("createdAt", "desc"));
+        const snapshot = await getDocs(q);
+        savedReports = snapshot.docs.map(reportFromFirestore);
+        cacheLocally("reportCards", savedReports);
+      } catch (e) {
+        const cached = loadLocalCache("reportCards") || loadLocalCache("reports");
+        if (cached) savedReports = cached;
+      }
+      renderHistoryList();
+    }
+
+    function hideAuthLoading() {
+      authLoading.classList.add("hidden");
+    }
+
+    function showApp(user) {
+      hideAuthLoading();
+      currentUser = user;
+      authScreen.classList.add("hidden");
+      appScreen.classList.remove("hidden");
+      document.getElementById("profileName").textContent = user.displayName || "—";
+      document.getElementById("profileEmail").textContent = user.email || "—";
+      clearAuthError();
+      if (window.switchDashboardView) {
+        window.switchDashboardView("dashboard");
+      }
+      Promise.all([
+        loadReportHistory(user),
+        loadStudents(user),
+        loadSubjects(user),
+        loadSchoolSettings(user)
+      ]).catch(function () {
+        historyEmpty.textContent = "Could not load report history.";
+        historyEmpty.classList.remove("hidden");
+        historyTabs.classList.add("hidden");
+      });
+    }
+
+    function showAuth() {
+      hideAuthLoading();
+      currentUser = null;
+      savedReports = [];
+      savedStudents = [];
+      savedSubjects = [];
+      editingStudentId = null;
+      schoolSettings = { schoolName: "", motto: "", headteacher: "" };
+      authScreen.classList.remove("hidden");
+      appScreen.classList.add("hidden");
+      document.getElementById("profileName").textContent = "—";
+      document.getElementById("profileEmail").textContent = "—";
+      headerSubtitle.textContent = "Sign in to create and view reports.";
+      historyTabs.innerHTML = "";
+      historyEmpty.textContent = "No saved reports yet.";
+      historyEmpty.classList.remove("hidden");
+      historyTabs.classList.add("hidden");
+      closeReportModal();
+      clearSaveStatus();
+    }
+
+    document.getElementById("googleSignInBtn").addEventListener("click", async function () {
+      clearAuthError();
+
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (error) {
+        if (error.code === "auth/popup-closed-by-user") {
+          return;
+        }
+        const messages = {
+          "auth/popup-blocked": "Pop-up was blocked. Allow pop-ups for this site and try again.",
+          "auth/account-exists-with-different-credential": "An account already exists with this email using a different sign-in method.",
+          "auth/cancelled-popup-request": "Sign in was cancelled."
+        };
+        showAuthError(messages[error.code] || "Google sign in failed. Please try again.");
+      }
+    });
+
+    authToggleBtn.addEventListener("click", function () {
+      isSignUpMode = !isSignUpMode;
+      clearAuthError();
+      authTitle.textContent = isSignUpMode ? "Create Account" : "Sign In";
+      authSubmitBtn.textContent = isSignUpMode ? "Create Account" : "Sign In";
+      authToggleBtn.textContent = isSignUpMode
+        ? "Already have an account? Sign in"
+        : "Need an account? Create one";
+      document.getElementById("authPassword").autocomplete = isSignUpMode ? "new-password" : "current-password";
+    });
+
+    authForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      clearAuthError();
+
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+
+      try {
+        if (isSignUpMode) {
+          await createUserWithEmailAndPassword(auth, email, password);
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+      } catch (error) {
+        const messages = {
+          "auth/email-already-in-use": "An account with this email already exists.",
+          "auth/invalid-email": "Please enter a valid email address.",
+          "auth/weak-password": "Password should be at least 6 characters.",
+          "auth/user-not-found": "No account found with this email.",
+          "auth/wrong-password": "Incorrect password.",
+          "auth/invalid-credential": "Incorrect email or password."
+        };
+        showAuthError(messages[error.code] || "Sign in failed. Please try again.");
+      }
+    });
+
+    document.getElementById("signOutBtn").addEventListener("click", function () {
+      signOut(auth);
+    });
+
+    onAuthStateChanged(auth, function (user) {
+      if (user) {
+        showApp(user);
+      } else {
+        showAuth();
+      }
+    });
+
+    window.logReportGenerated = function (report) {
+      if (!analytics) return;
+      logEvent(analytics, "report_generated", {
+        student_class: report.class,
+        grade: report.grade,
+        term: report.term
+      });
+    };
+
+    window.logReportExport = function () {
+      if (!analytics) return;
+      logEvent(analytics, "report_exported");
+    };
+  </script>
+</body>
+</html>
