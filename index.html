@@ -544,13 +544,6 @@
       line-height: 1.6;
     }
 
-    .report-date {
-      margin-top: 1.5rem;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      text-align: right;
-    }
-
     .error {
       display: none;
       margin-top: 1rem;
@@ -1285,8 +1278,6 @@
           <p id="outHeadteacher">Headteacher's Signature</p>
         </div>
 
-        <p class="report-date" id="reportDate"></p>
-
         <div class="results-actions">
           <button type="button" class="export-btn" id="printBtn">Print</button>
           <button type="button" class="export-btn" id="exportBtn">Export Excel</button>
@@ -1519,13 +1510,6 @@
       document.getElementById("outAverage").textContent = Number(report.average).toFixed(1) + "%";
       document.getElementById("outGrade").textContent = report.grade;
       document.getElementById("outRemarks").textContent = report.remarks || "—";
-
-      const reportDate = report.preparedOn || new Date().toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      });
-      document.getElementById("reportDate").textContent = "Generated on " + reportDate;
 
       const gradesBody = document.getElementById("gradesBody");
       gradesBody.innerHTML = "";
